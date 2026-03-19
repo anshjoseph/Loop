@@ -2,7 +2,7 @@
 
 An intelligent personal notepad with AI-powered memory, semantic search, and chat — powered by a local LLM via LM Studio.
 
-![Loop Screenshot](res/images.png)
+![Loop Screenshot](res/image.png)
 
 ## Features
 
