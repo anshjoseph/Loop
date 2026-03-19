@@ -125,3 +125,9 @@ Loop/
 ├── requirements.txt
 └── Readme.md
 ```
+
+## License
+
+MIT License — © 2026 Ansh Joseph
+
+See [LICENSE](LICENSE) for full details.
