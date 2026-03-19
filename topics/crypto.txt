@@ -1,0 +1,12 @@
+Cryptocurrency is a digital or virtual currency that uses cryptography for security and operates on decentralised networks, typically based on blockchain technology.
+Bitcoin was the first cryptocurrency, created in 2009 by an anonymous person or group under the pseudonym Satoshi Nakamoto. Its maximum supply is capped at 21 million coins.
+A blockchain is a distributed ledger that records transactions in a chain of blocks. Each block contains a cryptographic hash of the previous block, making the chain tamper-resistant.
+Proof of Work is the consensus mechanism used by Bitcoin. Miners compete to solve complex mathematical puzzles to validate transactions and add blocks to the chain, consuming significant energy.
+Proof of Stake is an alternative consensus mechanism where validators are chosen based on the amount of cryptocurrency they lock up as collateral. It uses far less energy than Proof of Work.
+Ethereum is the second largest cryptocurrency by market capitalisation. It introduced smart contracts, which are self-executing programs stored on the blockchain that run when predetermined conditions are met.
+Ethereum transitioned from Proof of Work to Proof of Stake in September 2022 in an event known as The Merge, reducing its energy consumption by approximately 99.95 percent.
+A cryptocurrency wallet stores the private keys needed to access and transact with cryptocurrency. Wallets can be hot (connected to the internet) or cold (offline hardware devices).
+Decentralised Finance, known as DeFi, refers to financial services built on blockchain networks that operate without traditional intermediaries such as banks, using smart contracts instead.
+Non-Fungible Tokens, known as NFTs, are unique digital assets stored on a blockchain that represent ownership of items such as art, music, or collectibles. Each NFT has a unique identifier.
+Cryptocurrency exchanges such as Binance, Coinbase, and Kraken allow users to buy, sell, and trade cryptocurrencies. Centralised exchanges hold user funds, while decentralised exchanges use smart contracts.
+Cryptocurrency markets are highly volatile. Bitcoin reached an all-time high of approximately 69,000 US dollars in November 2021 and has experienced multiple crashes of over 80 percent from peak to trough.

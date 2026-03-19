@@ -1,0 +1,11 @@
+A black hole is a region of spacetime where gravity is so strong that nothing, not even light or other electromagnetic waves, has enough speed to escape its event horizon.
+The boundary of a black hole is called the event horizon. Once anything crosses the event horizon, it cannot return.
+Black holes are formed when massive stars collapse at the end of their life cycle. A star must be at least 20 times the mass of the Sun to form a stellar black hole.
+The center of a black hole is called the singularity, a point where density becomes infinite and the known laws of physics break down.
+Stephen Hawking proposed in 1974 that black holes slowly emit radiation due to quantum effects near the event horizon. This is known as Hawking radiation.
+Through Hawking radiation, a black hole loses mass over time and will eventually evaporate completely, though this process takes an astronomically long time.
+The supermassive black hole at the center of the Milky Way is called Sagittarius A*. It has a mass of approximately 4 million times that of the Sun.
+In 2019, the Event Horizon Telescope captured the first-ever direct image of a black hole, located in the galaxy M87, approximately 55 million light-years from Earth.
+Black holes can be detected indirectly by observing their effects on nearby matter, such as stars orbiting rapidly around an invisible massive object.
+The three main types of black holes are stellar black holes, intermediate black holes, and supermassive black holes, ranging from a few solar masses to billions.
+Time dilation occurs near a black hole. Clocks closer to a black hole run slower compared to clocks farther away, as predicted by Einstein's general relativity.

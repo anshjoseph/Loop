@@ -1,0 +1,12 @@
+Quantum computing uses the principles of quantum mechanics to process information in ways that classical computers cannot efficiently replicate.
+A classical computer uses bits, which are either 0 or 1. A quantum computer uses quantum bits, called qubits, which can exist in a superposition of 0 and 1 simultaneously.
+Superposition allows a qubit to represent multiple states at once. A system of n qubits can represent 2 to the power of n states simultaneously, enabling massive parallelism.
+Quantum entanglement is a phenomenon where two qubits become correlated so that the state of one instantly influences the state of the other, regardless of distance. This is a key resource in quantum computing.
+Quantum interference is used in quantum algorithms to amplify correct answers and cancel out incorrect ones, steering the computation toward the right result.
+Quantum decoherence occurs when a qubit interacts with its environment and loses its quantum properties. It is the primary challenge in building stable quantum computers.
+Shor's algorithm, developed by Peter Shor in 1994, can factor large integers exponentially faster than any known classical algorithm, posing a threat to current RSA encryption.
+Grover's algorithm provides a quadratic speedup for searching unsorted databases, reducing the time from O(n) on a classical computer to O(square root of n) on a quantum computer.
+IBM, Google, and IonQ are among the leading companies building quantum computers. Google claimed quantum supremacy in 2019 when its Sycamore processor solved a specific problem in 200 seconds that would take classical computers 10,000 years.
+Quantum error correction is a technique for detecting and correcting errors in quantum computations caused by decoherence and noise, requiring many physical qubits per logical qubit.
+Topological qubits, being developed by Microsoft, are theorised to be more stable than other qubit types because they store information in the global topology of the system rather than locally.
+Quantum computers are not expected to replace classical computers for everyday tasks. They are most powerful for specific problems such as cryptography, drug discovery, materials science, and optimisation.

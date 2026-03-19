@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loop — Notepad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Syne:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #0e0e0f;
+  --bg2:     #141415;
+  --bg3:     #1c1c1e;
+  --bg4:     #242427;
+  --border:  #2a2a2e;
+  --border2: #3a3a3f;
+  --text:    #e8e6e0;
+  --text2:   #9a9890;
+  --text3:   #5a5855;
+  --accent:  #c8b560;
+  --accent2: #8fa89e;
+  --green:   #6a9e74;
+  --red:     #b85a5a;
+  --orange:  #c47a5a;
+  --radius:  8px;
+  --sidebar: 220px;
+  --chat:    320px;
+  --mono:    'JetBrains Mono', monospace;
+  --serif:   'Instrument Serif', serif;
+  --sans:    'Syne', sans-serif;
+}
+
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.6; display: flex; flex-direction: column; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+#app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ── Sidebar ── */
+#sidebar {
+  width: var(--sidebar); min-width: var(--sidebar);
+  background: var(--bg2); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+
+#logo {
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+#logo .mark {
+  width: 26px; height: 26px; background: var(--accent); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-size: 15px; color: var(--bg); flex-shrink: 0;
+}
+#logo .name { font-family: var(--serif); font-size: 17px; color: var(--text); }
+#logo .tag  { font-family: var(--mono); font-size: 9px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; }
+
+#stats-bar { padding: 8px 14px; display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+.stat-pill { font-family: var(--mono); font-size: 10px; color: var(--text3); background: var(--bg3); padding: 2px 7px; border-radius: 20px; }
+.stat-pill span { color: var(--accent); }
+
+/* nav tabs */
+#nav-tabs { display: flex; border-bottom: 1px solid var(--border); }
+.nav-tab {
+  flex: 1; padding: 9px 4px; text-align: center;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+.nav-tab:hover { color: var(--text2); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* sections panel */
+#sections-panel { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+#new-note-btn {
+  margin: 10px 12px 6px;
+  padding: 8px 12px; background: var(--accent); color: var(--bg);
+  border: none; border-radius: var(--radius); font-family: var(--sans);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; gap: 6px; transition: opacity 0.15s;
+}
+#new-note-btn:hover { opacity: 0.85; }
+
+#sections-list { overflow-y: auto; flex: 1; padding-bottom: 8px; }
+.section-item {
+  padding: 7px 16px; display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; transition: background 0.1s; user-select: none;
+}
+.section-item:hover { background: var(--bg3); }
+.section-item.active { background: var(--bg3); border-left: 2px solid var(--accent); padding-left: 14px; }
+.section-item .s-name { font-size: 12px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.section-item.active .s-name { color: var(--text); }
+.section-item .s-count { font-family: var(--mono); font-size: 10px; color: var(--text3); background: var(--bg4); padding: 1px 5px; border-radius: 10px; flex-shrink: 0; }
+
+/* tasks panel in sidebar */
+#tasks-panel { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+#tasks-panel.visible { display: flex; }
+#sections-panel.hidden { display: none; }
+
+#task-input-row { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; gap: 6px; }
+#task-input {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 7px 10px; color: var(--text);
+  font-family: var(--sans); font-size: 12px; outline: none;
+}
+#task-input:focus { border-color: var(--accent); }
+#task-add-btn {
+  padding: 7px 12px; background: var(--accent); border: none;
+  border-radius: var(--radius); color: var(--bg); font-size: 12px;
+  font-weight: 600; cursor: pointer; font-family: var(--sans);
+}
+#task-add-btn:hover { opacity: 0.85; }
+
+#task-priority-row { padding: 6px 12px; display: flex; gap: 6px; border-bottom: 1px solid var(--border); }
+.priority-btn {
+  flex: 1; padding: 4px; border-radius: 4px; border: 1px solid var(--border);
+  background: var(--bg3); color: var(--text3); font-family: var(--mono);
+  font-size: 9px; letter-spacing: 0.05em; cursor: pointer; text-align: center;
+  transition: all 0.15s;
+}
+.priority-btn.active-low    { border-color: var(--accent2); color: var(--accent2); background: rgba(143,168,158,0.1); }
+.priority-btn.active-normal { border-color: var(--accent);  color: var(--accent);  background: rgba(200,181,96,0.1); }
+.priority-btn.active-high   { border-color: var(--red);     color: var(--red);     background: rgba(184,90,90,0.1); }
+
+#tasks-filter-row { padding: 6px 12px; display: flex; gap: 6px; border-bottom: 1px solid var(--border); }
+.filter-btn { flex: 1; padding: 4px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg3); color: var(--text3); font-family: var(--mono); font-size: 9px; cursor: pointer; text-align: center; transition: all 0.15s; }
+.filter-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(200,181,96,0.1); }
+
+#tasks-list { overflow-y: auto; flex: 1; padding: 6px 0; }
+
+.task-item {
+  padding: 8px 12px; display: flex; align-items: flex-start; gap: 8px;
+  border-bottom: 1px solid var(--border); transition: background 0.1s;
+  position: relative;
+}
+.task-item:hover { background: var(--bg3); }
+.task-item:hover .task-delete { opacity: 1; }
+
+.task-check {
+  width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--border2);
+  background: transparent; cursor: pointer; flex-shrink: 0; margin-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.task-check:hover { border-color: var(--accent); }
+.task-check.checked { background: var(--green); border-color: var(--green); }
+.task-check.checked::after { content: '✓'; font-size: 10px; color: var(--bg); }
+
+.task-body { flex: 1; min-width: 0; }
+.task-text { font-size: 12px; color: var(--text); line-height: 1.4; word-break: break-word; }
+.task-text.done { text-decoration: line-through; color: var(--text3); }
+.task-pri { font-family: var(--mono); font-size: 9px; margin-top: 2px; }
+.task-pri.high   { color: var(--red); }
+.task-pri.normal { color: var(--accent); }
+.task-pri.low    { color: var(--accent2); }
+
+.task-delete {
+  opacity: 0; background: transparent; border: none; color: var(--text3);
+  cursor: pointer; font-size: 12px; padding: 2px 4px; border-radius: 3px;
+  transition: all 0.15s; flex-shrink: 0;
+}
+.task-delete:hover { color: var(--red); }
+
+#tasks-empty { padding: 20px 12px; text-align: center; color: var(--text3); font-size: 11px; font-style: italic; }
+
+/* sidebar bottom */
+#sidebar-bottom { border-top: 1px solid var(--border); padding: 8px 12px; display: flex; gap: 6px; }
+.sb-btn {
+  flex: 1; padding: 6px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text3); font-size: 11px;
+  cursor: pointer; text-align: center; transition: all 0.15s; font-family: var(--sans);
+}
+.sb-btn:hover { background: var(--bg4); color: var(--text2); border-color: var(--border2); }
+.sb-btn.active { background: var(--bg4); color: var(--accent); border-color: var(--accent); }
+</style>
+<style>
+/* ── Note List ── */
+#note-list-panel {
+  width: 250px; min-width: 250px; background: var(--bg2);
+  border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden;
+}
+#note-list-header { padding: 14px 14px 10px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+#note-list-header h2 { font-family: var(--serif); font-size: 18px; font-weight: 400; color: var(--text); }
+.search-wrap { position: relative; }
+.search-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 11px; pointer-events: none; }
+#search-box {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 6px 10px 6px 26px; color: var(--text);
+  font-family: var(--sans); font-size: 12px; outline: none; transition: border-color 0.15s;
+}
+#search-box:focus { border-color: var(--accent); }
+#notes-list { overflow-y: auto; flex: 1; }
+.note-item {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background 0.1s; position: relative;
+}
+.note-item:hover { background: var(--bg3); }
+.note-item.active { background: var(--bg3); }
+.note-item.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--accent); }
+.note-title { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+.note-preview { font-size: 11px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+.note-meta { display: flex; align-items: center; gap: 5px; }
+.note-section-tag { font-family: var(--mono); font-size: 9px; padding: 1px 5px; border-radius: 10px; background: var(--bg4); color: var(--accent2); }
+.note-date { font-family: var(--mono); font-size: 9px; color: var(--text3); }
+.note-facts-badge { font-family: var(--mono); font-size: 9px; padding: 1px 5px; border-radius: 10px; background: rgba(106,158,116,0.15); color: var(--green); margin-left: auto; }
+#no-notes { padding: 20px 14px; text-align: center; color: var(--text3); font-size: 11px; font-style: italic; }
+
+/* ── Editor ── */
+#editor-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+#empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--text3); }
+#empty-state .es-icon { font-size: 40px; opacity: 0.25; font-family: var(--serif); }
+#empty-state p { font-family: var(--serif); font-size: 15px; font-style: italic; }
+#editor-content { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+#editor-toolbar {
+  padding: 10px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px; min-height: 50px;
+}
+#note-title-input {
+  flex: 1; background: transparent; border: none; outline: none;
+  font-family: var(--serif); font-size: 20px; color: var(--text); line-height: 1.2;
+}
+#note-title-input::placeholder { color: var(--text3); }
+.toolbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+#section-selector {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text2); padding: 4px 8px; font-family: var(--sans); font-size: 11px; outline: none; cursor: pointer;
+}
+.toolbar-btn {
+  padding: 5px 12px; border-radius: var(--radius); font-family: var(--sans);
+  font-size: 11px; font-weight: 500; cursor: pointer; transition: all 0.15s; border: 1px solid transparent;
+}
+#save-btn { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+#save-btn:hover { opacity: 0.85; }
+#save-btn:disabled { opacity: 0.4; cursor: default; }
+#delete-btn { background: transparent; color: var(--red); border-color: var(--red); }
+#delete-btn:hover { background: rgba(184,90,90,0.1); }
+#delete-btn:disabled { opacity: 0.3; cursor: default; }
+#extract-btn { background: var(--bg3); color: var(--text2); border-color: var(--border); }
+#extract-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+#editor-area { flex: 1; padding: 28px 44px; overflow-y: auto; display: flex; flex-direction: column; }
+#note-editor {
+  width: 100%; min-height: 100%; background: transparent; border: none; outline: none;
+  font-family: var(--serif); font-size: 16px; line-height: 1.85; color: var(--text);
+  resize: none; caret-color: var(--accent);
+}
+#note-editor::placeholder { color: var(--text3); font-style: italic; }
+#facts-panel { border-top: 1px solid var(--border); background: var(--bg2); max-height: 160px; overflow-y: auto; padding: 10px 20px; display: none; }
+#facts-panel.visible { display: block; }
+#facts-panel h3 { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 6px; }
+.fact-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 2px 9px; margin: 2px 3px 2px 0; font-size: 11px; color: var(--text2); }
+.fact-chip .fact-tag { font-family: var(--mono); font-size: 9px; color: var(--accent); background: rgba(200,181,96,0.12); padding: 1px 4px; border-radius: 8px; }
+
+/* ── Chat Panel ── */
+#chat-panel {
+  width: var(--chat); min-width: var(--chat); background: var(--bg2);
+  border-left: 1px solid var(--border); display: flex; flex-direction: column;
+  overflow: hidden; transition: width 0.25s, min-width 0.25s;
+}
+#chat-panel.collapsed { width: 0; min-width: 0; border-left: none; }
+#chat-header { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+#chat-header h3 { font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.agent-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: pulse-dot 2s infinite; }
+@keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+#chat-close { background: transparent; border: none; color: var(--text3); cursor: pointer; font-size: 15px; padding: 2px 5px; border-radius: 4px; transition: color 0.15s; }
+#chat-close:hover { color: var(--text); }
+#chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 92%; padding: 9px 12px; border-radius: 10px; font-size: 12px; line-height: 1.55; animation: fadeUp 0.2s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.msg.user { align-self: flex-end; background: var(--bg4); color: var(--text); border: 1px solid var(--border2); }
+.msg.agent { align-self: flex-start; background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+.msg.agent .msg-header { font-family: var(--mono); font-size: 9px; color: var(--accent); margin-bottom: 3px; letter-spacing: 0.06em; }
+.mem-ctx { margin-top: 6px; padding: 5px 8px; background: rgba(200,181,96,0.06); border-left: 2px solid var(--accent); border-radius: 0 4px 4px 0; font-size: 10px; color: var(--text3); font-family: var(--mono); }
+.mem-ctx-title { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 2px; }
+.typing-indicator { display: flex; gap: 4px; align-items: center; padding: 10px 12px; }
+.typing-dot { width: 5px; height: 5px; background: var(--text3); border-radius: 50%; animation: typing 1.2s infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing { 0%,60%,100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
+#chat-input-area { padding: 10px; border-top: 1px solid var(--border); display: flex; gap: 6px; align-items: flex-end; }
+#chat-input {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 8px 10px; color: var(--text); font-family: var(--sans); font-size: 12px;
+  outline: none; resize: none; min-height: 36px; max-height: 100px; line-height: 1.4; transition: border-color 0.15s;
+}
+#chat-input:focus { border-color: var(--accent); }
+#chat-input::placeholder { color: var(--text3); }
+#send-btn {
+  width: 34px; height: 34px; background: var(--accent); border: none; border-radius: var(--radius);
+  color: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; transition: opacity 0.15s; flex-shrink: 0;
+}
+#send-btn:hover { opacity: 0.85; }
+#send-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* ── Memory Panel ── */
+#memory-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 400px;
+  background: var(--bg2); border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  transform: translateX(100%); transition: transform 0.25s cubic-bezier(0.4,0,0.2,1); z-index: 100;
+}
+#memory-panel.open { transform: translateX(0); }
+#memory-panel-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+#memory-panel-header h2 { font-family: var(--serif); font-size: 18px; font-weight: 400; }
+#mp-close { background: transparent; border: none; color: var(--text3); cursor: pointer; font-size: 17px; }
+.mp-tabs { display: flex; border-bottom: 1px solid var(--border); }
+.mp-tab { flex: 1; padding: 9px; text-align: center; font-size: 11px; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; }
+.mp-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+#mp-search-row { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; gap: 7px; }
+#mp-search-input { flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 10px; color: var(--text); font-family: var(--sans); font-size: 12px; outline: none; }
+#mp-search-input:focus { border-color: var(--accent); }
+#mp-search-btn { padding: 7px 14px; background: var(--accent); border: none; border-radius: var(--radius); color: var(--bg); font-family: var(--sans); font-size: 11px; font-weight: 600; cursor: pointer; }
+#mp-content { flex: 1; overflow-y: auto; padding: 10px 14px; }
+.memory-fact-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 12px; margin-bottom: 7px; animation: fadeUp 0.15s ease; }
+.mfc-top { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 3px; }
+.mfc-tag { font-family: var(--mono); font-size: 9px; padding: 2px 6px; border-radius: 10px; background: rgba(200,181,96,0.12); color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+.mfc-score { font-family: var(--mono); font-size: 9px; color: var(--text3); margin-left: auto; flex-shrink: 0; }
+.mfc-fact { font-size: 12px; color: var(--text); line-height: 1.5; }
+.mfc-source { margin-top: 4px; font-family: var(--mono); font-size: 10px; color: var(--text3); }
+
+/* ── Toast ── */
+#toast-container { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 1000; pointer-events: none; }
+.toast { background: var(--bg4); border: 1px solid var(--border2); border-radius: var(--radius); padding: 8px 14px; font-size: 11px; color: var(--text2); animation: slideUp 0.2s ease, fadeOut 0.3s ease 2.5s forwards; white-space: nowrap; }
+.toast.success { border-color: var(--green); color: var(--green); }
+.toast.error   { border-color: var(--red);   color: var(--red); }
+@keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; transform: translateY(-8px); } }
+
+.loading-dots::after { content: ''; animation: ldots 1s infinite; }
+@keyframes ldots { 0% { content: '.'; } 33% { content: '..'; } 66% { content: '...'; } }
+
+button { font-family: var(--sans); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Sidebar -->
+  <nav id="sidebar">
+    <div id="logo">
+      <div class="mark">L</div>
+      <div>
+        <div class="name">Loop</div>
+        <div class="tag">Notepad</div>
+      </div>
+    </div>
+
+    <div id="stats-bar">
+      <div class="stat-pill"><span id="stat-notes">0</span> notes</div>
+      <div class="stat-pill"><span id="stat-facts">0</span> facts</div>
+      <div class="stat-pill"><span id="stat-tasks">0</span> tasks</div>
+    </div>
+
+    <div id="nav-tabs">
+      <div class="nav-tab active" data-panel="notes">Notes</div>
+      <div class="nav-tab" data-panel="tasks">Todo</div>
+    </div>
+
+    <!-- Notes / Sections -->
+    <div id="sections-panel">
+      <button id="new-note-btn"><span>＋</span> New Note</button>
+      <div id="sections-list">
+        <div class="section-item active" data-section="all">
+          <span class="s-name">All Notes</span>
+          <span class="s-count" id="all-count">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks / Todo -->
+    <div id="tasks-panel">
+      <div id="task-input-row">
+        <input id="task-input" type="text" placeholder="Add a task…">
+        <button id="task-add-btn">Add</button>
+      </div>
+      <div id="task-priority-row">
+        <button class="priority-btn" data-p="low">LOW</button>
+        <button class="priority-btn active-normal" data-p="normal">NORMAL</button>
+        <button class="priority-btn" data-p="high">HIGH</button>
+      </div>
+      <div id="tasks-filter-row">
+        <button class="filter-btn active" data-f="all">All</button>
+        <button class="filter-btn" data-f="open">Open</button>
+        <button class="filter-btn" data-f="done">Done</button>
+      </div>
+      <div id="tasks-list"><div id="tasks-empty">No tasks yet.</div></div>
+    </div>
+
+    <div id="sidebar-bottom">
+      <button class="sb-btn" id="memory-btn">⟁ Memory</button>
+      <button class="sb-btn active" id="chat-toggle-btn">⌘ Chat</button>
+    </div>
+  </nav>
+
+  <!-- Note List -->
+  <div id="note-list-panel">
+    <div id="note-list-header">
+      <h2 id="section-heading">All Notes</h2>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="search-box" type="text" placeholder="Quick search…">
+      </div>
+    </div>
+    <div id="notes-list">
+      <div id="no-notes">No notes yet — create one!</div>
+    </div>
+  </div>
+
+  <!-- Editor -->
+  <div id="editor-panel">
+    <div id="empty-state">
+      <div class="es-icon">✦</div>
+      <p>Select a note or create a new one</p>
+    </div>
+    <div id="editor-content">
+      <div id="editor-toolbar">
+        <input id="note-title-input" type="text" placeholder="Untitled note…">
+        <div class="toolbar-right">
+          <select id="section-selector"></select>
+          <button class="toolbar-btn" id="extract-btn">⟳ Facts</button>
+          <button class="toolbar-btn" id="delete-btn">✕ Delete</button>
+          <button class="toolbar-btn" id="save-btn">Save</button>
+        </div>
+      </div>
+      <div id="editor-area">
+        <textarea id="note-editor" placeholder="Start writing…&#10;&#10;Everything you write is extracted into memory and made searchable."></textarea>
+      </div>
+      <div id="facts-panel">
+        <h3>Extracted Facts</h3>
+        <div id="facts-chips"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Panel -->
+  <div id="chat-panel">
+    <div id="chat-header">
+      <h3><div class="agent-dot"></div> Loop Agent</h3>
+      <button id="chat-close">×</button>
+    </div>
+    <div id="chat-messages">
+      <div class="msg agent">
+        <div class="msg-header">LOOP</div>
+        Hello! I have access to all your notes and tasks. Ask me anything, or tell me what's on your mind.
+      </div>
+    </div>
+    <div id="chat-input-area">
+      <textarea id="chat-input" placeholder="Ask anything…" rows="1"></textarea>
+      <button id="send-btn">↑</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Memory Panel -->
+<div id="memory-panel">
+  <div id="memory-panel-header">
+    <h2>Memory</h2>
+    <button id="mp-close">×</button>
+  </div>
+  <div class="mp-tabs">
+    <div class="mp-tab active" data-tab="search">Semantic Search</div>
+    <div class="mp-tab" data-tab="all">All Facts</div>
+  </div>
+  <div id="mp-search-row">
+    <input id="mp-search-input" type="text" placeholder="Search by meaning…">
+    <button id="mp-search-btn">Search</button>
+  </div>
+  <div id="mp-content"></div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const state = {
+  notes: [], sections: [], tasks: [],
+  activeSection: 'all', activeNoteId: null,
+  chatHistory: [], dirty: false,
+  taskPriority: 'normal', taskFilter: 'all',
+  memoryTab: 'search',
+};
+
+const $ = id => document.getElementById(id);
+const noteEditor     = $('note-editor');
+const noteTitleInput = $('note-title-input');
+const editorContent  = $('editor-content');
+const emptyState     = $('empty-state');
+const factsPanel     = $('facts-panel');
+const factsChips     = $('facts-chips');
+const chatMessages   = $('chat-messages');
+const chatInput      = $('chat-input');
+
+// ── API ────────────────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(path, opts);
+  return r.json();
+}
+
+function toast(msg, type='') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  $('toast-container').appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Nav tabs ───────────────────────────────────────────────────────────────
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const panel = tab.dataset.panel;
+    $('sections-panel').classList.toggle('hidden', panel !== 'notes');
+    $('tasks-panel').classList.toggle('visible', panel === 'tasks');
+    if (panel === 'tasks') renderTasks();
+  });
+});
+
+// ── Sections ───────────────────────────────────────────────────────────────
+async function loadSections() {
+  const data = await api('GET', '/api/sections');
+  state.sections = data;
+  const allItem = $('sections-list').querySelector('[data-section="all"]');
+  $('sections-list').innerHTML = '';
+  $('sections-list').appendChild(allItem);
+  let total = 0;
+  data.forEach(s => {
+    total += s.count;
+    const div = document.createElement('div');
+    div.className = 'section-item' + (state.activeSection === s.name ? ' active' : '');
+    div.dataset.section = s.name;
+    div.innerHTML = `<span class="s-name">${escHtml(s.name)}</span><span class="s-count">${s.count}</span>`;
+    div.addEventListener('click', () => selectSection(s.name));
+    $('sections-list').appendChild(div);
+  });
+  $('all-count').textContent = total;
+  allItem.className = 'section-item' + (state.activeSection === 'all' ? ' active' : '');
+
+  const sel = $('section-selector');
+  const cur = sel.value;
+  sel.innerHTML = '';
+  data.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.name; opt.textContent = s.name;
+    sel.appendChild(opt);
+  });
+  const newOpt = document.createElement('option');
+  newOpt.value = '__new__'; newOpt.textContent = '+ New section…';
+  sel.appendChild(newOpt);
+  if (cur) sel.value = cur;
+}
+
+function selectSection(name) {
+  state.activeSection = name;
+  $('section-heading').textContent = name === 'all' ? 'All Notes' : name;
+  document.querySelectorAll('.section-item').forEach(el =>
+    el.classList.toggle('active', el.dataset.section === name)
+  );
+  loadNotes();
+}
+
+// ── Notes ──────────────────────────────────────────────────────────────────
+async function loadNotes(filter='') {
+  const section = state.activeSection === 'all' ? null : state.activeSection;
+  let url = '/api/notes';
+  if (section) url += `?section=${encodeURIComponent(section)}`;
+  let data = await api('GET', url);
+  state.notes = data;
+  if (filter) {
+    const q = filter.toLowerCase();
+    data = data.filter(n => n.title.toLowerCase().includes(q) || n.text.toLowerCase().includes(q));
+  }
+  const list = $('notes-list');
+  list.innerHTML = '';
+  if (!data.length) { list.innerHTML = '<div id="no-notes">No notes here yet.</div>'; return; }
+  data.forEach(note => {
+    const div = document.createElement('div');
+    div.className = 'note-item' + (note.id === state.activeNoteId ? ' active' : '');
+    div.dataset.id = note.id;
+    const date = new Date(note.updated).toLocaleDateString('en',{month:'short',day:'numeric'});
+    div.innerHTML = `
+      <div class="note-title">${escHtml(note.title||'Untitled')}</div>
+      <div class="note-preview">${escHtml((note.text||'').slice(0,80))}</div>
+      <div class="note-meta">
+        <span class="note-section-tag">${escHtml(note.section)}</span>
+        <span class="note-date">${date}</span>
+        ${note.facts_count ? `<span class="note-facts-badge">${note.facts_count} facts</span>` : ''}
+      </div>`;
+    div.addEventListener('click', () => openNote(note.id));
+    list.appendChild(div);
+  });
+}
+
+// ── Editor ─────────────────────────────────────────────────────────────────
+function openNote(id) {
+  if (state.dirty && state.activeNoteId) {
+    if (!confirm('Discard unsaved changes?')) return;
+  }
+  state.activeNoteId = id;
+  state.dirty = false;
+  const note = state.notes.find(n => n.id === id);
+  if (!note) return;
+  emptyState.style.display = 'none';
+  editorContent.style.display = 'flex';
+  noteTitleInput.value = note.title || '';
+  noteEditor.value     = note.text  || '';
+  $('section-selector').value = note.section || '';
+  document.querySelectorAll('.note-item').forEach(el =>
+    el.classList.toggle('active', el.dataset.id === id)
+  );
+  loadFactsForNote(id, note.section);
+  $('save-btn').disabled    = false;
+  $('delete-btn').disabled  = false;
+  $('extract-btn').disabled = false;
+}
+
+async function loadFactsForNote(noteId, section) {
+  const facts = await api('GET', `/api/memory?section=${encodeURIComponent(section||'')}`);
+  const noteFacts = facts.filter(f => f.note_id === noteId);
+  if (!noteFacts.length) { factsPanel.classList.remove('visible'); return; }
+  factsPanel.classList.add('visible');
+  factsChips.innerHTML = noteFacts.map(f => `
+    <span class="fact-chip"><span class="fact-tag">${escHtml(f.tag)}</span>${escHtml(f.fact)}</span>`).join('');
+}
+
+function newNote() {
+  if (state.dirty && state.activeNoteId) {
+    if (!confirm('Discard unsaved changes?')) return;
+  }
+  state.activeNoteId = null;
+  state.dirty = false;
+  emptyState.style.display = 'none';
+  editorContent.style.display = 'flex';
+  noteTitleInput.value = '';
+  noteEditor.value     = '';
+  factsPanel.classList.remove('visible');
+  $('save-btn').disabled    = false;
+  $('delete-btn').disabled  = true;
+  $('extract-btn').disabled = true;
+  if (state.activeSection !== 'all') $('section-selector').value = state.activeSection;
+  noteEditor.focus();
+}
+
+async function saveNote() {
+  const text    = noteEditor.value.trim();
+  const title   = noteTitleInput.value.trim();
+  const section = $('section-selector').value;
+  if (!text) { toast('Write something first!', 'error'); return; }
+  if (section === '__new__') {
+    const name = prompt('Section name:');
+    if (!name) return;
+    const opt = document.createElement('option');
+    opt.value = name; opt.textContent = name;
+    $('section-selector').insertBefore(opt, $('section-selector').lastChild);
+    $('section-selector').value = name;
+    return saveNote();
+  }
+  $('save-btn').textContent = 'Saving…';
+  $('save-btn').disabled = true;
+  try {
+    let saved;
+    if (state.activeNoteId) {
+      saved = await api('PUT', `/api/notes/${state.activeNoteId}`, {text, title, section});
+    } else {
+      saved = await api('POST', '/api/notes', {text, title, section});
+      state.activeNoteId = saved.id;
+    }
+    if (!title && saved.title) noteTitleInput.value = saved.title;
+    state.dirty = false;
+    toast(`Saved · ${saved.facts_count || 0} facts extracted`, 'success');
+    await loadSections(); await loadNotes(); await loadStats();
+    loadFactsForNote(state.activeNoteId, saved.section);
+    document.querySelectorAll('.note-item').forEach(el =>
+      el.classList.toggle('active', el.dataset.id === state.activeNoteId)
+    );
+  } catch(e) { toast('Save failed', 'error'); }
+  $('save-btn').textContent = 'Save';
+  $('save-btn').disabled = false;
+}
+
+async function deleteNote() {
+  if (!state.activeNoteId) return;
+  if (!confirm('Delete this note and its facts?')) return;
+  await api('DELETE', `/api/notes/${state.activeNoteId}`);
+  state.activeNoteId = null;
+  editorContent.style.display = 'none';
+  emptyState.style.display = 'flex';
+  toast('Note deleted');
+  loadSections(); loadNotes(); loadStats();
+}
+
+async function extractFacts() {
+  if (!state.activeNoteId) return;
+  const text    = noteEditor.value.trim();
+  const section = $('section-selector').value;
+  if (!text) return;
+  toast('Extracting facts…');
+  $('extract-btn').disabled = true;
+  const saved = await api('PUT', `/api/notes/${state.activeNoteId}`, {text, title: noteTitleInput.value, section});
+  toast(`${saved.facts_count || 0} facts in memory`, 'success');
+  loadFactsForNote(state.activeNoteId, section);
+  loadStats();
+  $('extract-btn').disabled = false;
+}
+
+// ── Tasks ──────────────────────────────────────────────────────────────────
+async function loadTasks() {
+  state.tasks = await api('GET', '/api/tasks');
+  renderTasks();
+}
+
+function renderTasks() {
+  const list = $('tasks-list');
+  let tasks = state.tasks;
+  if (state.taskFilter === 'open') tasks = tasks.filter(t => !t.done);
+  if (state.taskFilter === 'done') tasks = tasks.filter(t => t.done);
+  list.innerHTML = '';
+  if (!tasks.length) { list.innerHTML = '<div id="tasks-empty">No tasks here.</div>'; return; }
+  tasks.forEach(task => {
+    const div = document.createElement('div');
+    div.className = 'task-item';
+    div.innerHTML = `
+      <div class="task-check ${task.done ? 'checked' : ''}" data-id="${task.id}"></div>
+      <div class="task-body">
+        <div class="task-text ${task.done ? 'done' : ''}">${escHtml(task.text)}</div>
+        <div class="task-pri ${task.priority}">${task.priority}</div>
+      </div>
+      <button class="task-delete" data-id="${task.id}" title="Delete">✕</button>`;
+    div.querySelector('.task-check').addEventListener('click', () => toggleTask(task.id, !task.done));
+    div.querySelector('.task-delete').addEventListener('click', () => removeTask(task.id));
+    list.appendChild(div);
+  });
+}
+
+async function addTask() {
+  const text = $('task-input').value.trim();
+  if (!text) return;
+  const task = await api('POST', '/api/tasks', {text, priority: state.taskPriority});
+  $('task-input').value = '';
+  state.tasks.push(task);
+  renderTasks();
+  loadStats();
+}
+
+async function toggleTask(id, done) {
+  const task = await api('PUT', `/api/tasks/${id}`, {done});
+  const idx = state.tasks.findIndex(t => t.id === id);
+  if (idx !== -1) state.tasks[idx] = task;
+  renderTasks();
+  loadStats();
+}
+
+async function removeTask(id) {
+  await api('DELETE', `/api/tasks/${id}`);
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  renderTasks();
+  loadStats();
+}
+
+// priority buttons
+document.querySelectorAll('.priority-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.taskPriority = btn.dataset.p;
+    document.querySelectorAll('.priority-btn').forEach(b => {
+      b.className = 'priority-btn';
+      if (b.dataset.p === state.taskPriority) b.classList.add(`active-${state.taskPriority}`);
+    });
+  });
+});
+
+// filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.taskFilter = btn.dataset.f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.f === state.taskFilter));
+    renderTasks();
+  });
+});
+
+$('task-add-btn').addEventListener('click', addTask);
+$('task-input').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+
+// ── Stats ──────────────────────────────────────────────────────────────────
+async function loadStats() {
+  const s = await api('GET', '/api/stats');
+  $('stat-notes').textContent = s.notes;
+  $('stat-facts').textContent = s.facts;
+  $('stat-tasks').textContent = `${s.open_tasks}/${s.tasks}`;
+}
+
+// ── Chat ───────────────────────────────────────────────────────────────────
+async function sendChat() {
+  const text = chatInput.value.trim();
+  if (!text) return;
+  chatInput.value = '';
+  chatInput.style.height = 'auto';
+  $('send-btn').disabled = true;
+  appendMsg('user', text);
+  state.chatHistory.push({role:'user', content:text});
+  const typing = document.createElement('div');
+  typing.className = 'msg agent typing-indicator';
+  typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  chatMessages.appendChild(typing);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  try {
+    const res = await api('POST', '/api/chat', {messages: state.chatHistory});
+    typing.remove();
+    state.chatHistory.push({role:'assistant', content: res.reply});
+    appendMsg('agent', res.reply, res.memory_ctx);
+    if (res.saved_note) { toast(`Saved note: "${res.saved_note.title}"`, 'success'); loadSections(); loadNotes(); loadStats(); }
+    if (res.saved_task) { toast(`Task added: "${res.saved_task.text}"`, 'success'); state.tasks.push(res.saved_task); renderTasks(); loadStats(); }
+  } catch(e) {
+    typing.remove();
+    appendMsg('agent', 'Something went wrong. Is the server running?');
+  }
+  $('send-btn').disabled = false;
+}
+
+function appendMsg(role, text, memCtx) {
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  if (role === 'agent') {
+    let html = `<div class="msg-header">LOOP</div>${escHtml(text).replace(/\n/g,'<br>')}`;
+    if (memCtx && memCtx.length) {
+      html += `<div class="mem-ctx"><div class="mem-ctx-title">from memory</div>${memCtx.map(m => `· ${escHtml(m.fact.slice(0,80))}`).join('<br>')}</div>`;
+    }
+    div.innerHTML = html;
+  } else {
+    div.textContent = text;
+  }
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// ── Memory Panel ───────────────────────────────────────────────────────────
+async function searchMemory() {
+  const q = $('mp-search-input').value.trim();
+  if (!q) return loadAllMemory();
+  $('mp-content').innerHTML = '<div style="color:var(--text3);padding:14px;font-size:11px" class="loading-dots">Searching</div>';
+  const results = await api('POST', '/api/search', {query: q});
+  renderMemoryFacts(results, true);
+}
+
+async function loadAllMemory() {
+  $('mp-content').innerHTML = '<div style="color:var(--text3);padding:14px;font-size:11px" class="loading-dots">Loading</div>';
+  const facts = await api('GET', '/api/memory');
+  renderMemoryFacts(facts, false);
+}
+
+function renderMemoryFacts(facts, showScore) {
+  if (!facts.length) { $('mp-content').innerHTML = '<div style="color:var(--text3);padding:14px;font-size:11px;font-style:italic">No results</div>'; return; }
+  $('mp-content').innerHTML = facts.map(f => `
+    <div class="memory-fact-card">
+      <div class="mfc-top">
+        <span class="mfc-tag">${escHtml(f.tag||'general')}</span>
+        ${showScore ? `<span class="mfc-score">${(f.score||0).toFixed(2)}</span>` : ''}
+      </div>
+      <div class="mfc-fact">${escHtml(f.fact)}</div>
+      <div class="mfc-source">${escHtml(f.note_title||f.note_id||'')} · ${escHtml(f.section||'')} · ${f.hits||0} hits</div>
+    </div>`).join('');
+}
+
+// ── Event Listeners ────────────────────────────────────────────────────────
+$('new-note-btn').addEventListener('click', newNote);
+$('save-btn').addEventListener('click', saveNote);
+$('delete-btn').addEventListener('click', deleteNote);
+$('extract-btn').addEventListener('click', extractFacts);
+
+noteEditor.addEventListener('input', () => { state.dirty = true; });
+noteTitleInput.addEventListener('input', () => { state.dirty = true; });
+noteEditor.addEventListener('input', function() { this.style.height = 'auto'; });
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault();
+    if (state.activeNoteId !== null || noteEditor.value.trim()) saveNote();
+  }
+});
+
+$('sections-list').querySelector('[data-section="all"]').addEventListener('click', () => selectSection('all'));
+$('search-box').addEventListener('input', e => loadNotes(e.target.value));
+
+$('send-btn').addEventListener('click', sendChat);
+chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
+chatInput.addEventListener('input', function() { this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 100) + 'px'; });
+
+$('chat-toggle-btn').addEventListener('click', () => {
+  const panel = $('chat-panel');
+  panel.classList.toggle('collapsed');
+  $('chat-toggle-btn').classList.toggle('active', !panel.classList.contains('collapsed'));
+});
+$('chat-close').addEventListener('click', () => { $('chat-panel').classList.add('collapsed'); $('chat-toggle-btn').classList.remove('active'); });
+
+$('memory-btn').addEventListener('click', () => {
+  $('memory-panel').classList.toggle('open');
+  if ($('memory-panel').classList.contains('open')) loadAllMemory();
+});
+$('mp-close').addEventListener('click', () => $('memory-panel').classList.remove('open'));
+$('mp-search-btn').addEventListener('click', searchMemory);
+$('mp-search-input').addEventListener('keydown', e => { if (e.key === 'Enter') searchMemory(); });
+
+document.querySelectorAll('.mp-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.mp-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    state.memoryTab = tab.dataset.tab;
+    if (state.memoryTab === 'all') loadAllMemory();
+    else $('mp-content').innerHTML = '';
+  });
+});
+
+$('section-selector').addEventListener('change', e => {
+  if (e.target.value === '__new__') {
+    const name = prompt('New section name:');
+    if (name && name.trim()) {
+      const opt = document.createElement('option');
+      opt.value = name.trim(); opt.textContent = name.trim();
+      e.target.insertBefore(opt, e.target.lastChild);
+      e.target.value = name.trim();
+    } else {
+      e.target.value = state.sections[0]?.name || '';
+    }
+  }
+});
+
+// ── Init ───────────────────────────────────────────────────────────────────
+async function init() {
+  await loadStats();
+  await loadSections();
+  await loadNotes();
+  await loadTasks();
+}
+
+init();
+</script>
+</body>
+</html>

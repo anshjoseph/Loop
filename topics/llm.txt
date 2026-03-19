@@ -1,0 +1,13 @@
+A large language model, or LLM, is a type of artificial intelligence trained on vast amounts of text data to understand and generate human language.
+LLMs are based on the transformer architecture, introduced in the 2017 paper "Attention Is All You Need" by researchers at Google.
+The transformer architecture relies on a mechanism called self-attention, which allows the model to weigh the importance of different words in a sequence relative to each other.
+Training an LLM involves predicting the next token in a sequence across billions of examples, a process known as next-token prediction or causal language modeling.
+GPT-4, developed by OpenAI, is one of the most capable LLMs as of 2024. It is a multimodal model that can process both text and images
+LLMs are measured in parameters, which are the numerical weights learned during training. Models range from millions to hundreds of billions of parameters.
+Prompt engineering is the practice of crafting inputs to guide LLM outputs. Techniques include few-shot prompting, chain-of-thought reasoning, and role-based instructions.
+Retrieval-Augmented Generation, known as RAG, is a technique where an LLM is given relevant documents at inference time to ground its responses in external knowledge.
+Fine-tuning is the process of further training a pre-trained LLM on a smaller, task-specific dataset to improve performance on a particular domain or task.
+Reinforcement Learning from Human Feedback, known as RLHF, is a technique used to align LLMs with human preferences by training a reward model on human-rated outputs.
+Hallucination refers to when an LLM confidently generates incorrect or fabricated information. This is a key challenge in deploying LLMs in production systems.
+Quantization is a technique for reducing the memory footprint of LLMs by representing model weights with lower precision, such as 4-bit or 8-bit integers instead of 32-bit floats.
+The context window of an LLM determines how much text it can process at once. Modern models support context windows ranging from 8,000 to over 1 million tokens.
